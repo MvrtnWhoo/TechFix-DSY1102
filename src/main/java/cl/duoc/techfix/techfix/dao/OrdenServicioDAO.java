@@ -11,10 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Autor: Martín Jaña
-// Clase DAO con el CRUD completo para las órdenes de servicio
+// Clase DAO con el CRUD para las órdenes de servicio (incluye borrado lógico)
 public class OrdenServicioDAO {
 
-    // Traigo todas las órdenes junto con el nombre del cliente y su equipo
+    // Traigo solo las órdenes vigentes (distintas a 'No Vigente') con cliente y equipo
     public List<OrdenServicio> listarOrdenes() {
         List<OrdenServicio> lista = new ArrayList<>();
         String sql = "SELECT o.*, c.nombre AS nombre_cliente, " +
@@ -22,6 +22,7 @@ public class OrdenServicioDAO {
                 "FROM orden_servicio o " +
                 "INNER JOIN dispositivo d ON o.id_dispositivo = d.id_dispositivo " +
                 "INNER JOIN cliente c ON d.id_cliente = c.id_cliente " +
+                "WHERE o.estado != 'No Vigente' " +
                 "ORDER BY o.id_orden DESC";
 
         try (Connection con = ConexionDB.conectar();
@@ -42,7 +43,7 @@ public class OrdenServicioDAO {
                 lista.add(o);
             }
         } catch (SQLException e) {
-            System.out.println("Error al listar órdenes: " + e.getMessage());
+            System.out.println("Error al listar órdenes vigentes: " + e.getMessage());
         }
         return lista;
     }
@@ -85,9 +86,9 @@ public class OrdenServicioDAO {
         }
     }
 
-    // Elimino una orden de servicio por su ID
+    // Borrado lógico: en vez de eliminar la fila, paso el estado a 'No Vigente'
     public boolean eliminarOrden(int idOrden) {
-        String sql = "DELETE FROM orden_servicio WHERE id_orden = ?";
+        String sql = "UPDATE orden_servicio SET estado = 'No Vigente' WHERE id_orden = ?";
 
         try (Connection con = ConexionDB.conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -95,7 +96,7 @@ public class OrdenServicioDAO {
             ps.setInt(1, idOrden);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error al eliminar orden: " + e.getMessage());
+            System.out.println("Error al cambiar estado a No Vigente: " + e.getMessage());
             return false;
         }
     }
