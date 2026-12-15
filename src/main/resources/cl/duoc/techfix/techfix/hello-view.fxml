@@ -1,16 +1,292 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.effect.Light.Distant?>
+<?import javafx.scene.effect.Lighting?>
+<?import javafx.scene.effect.Shadow?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="cl.duoc.techfix.techfix.HelloController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-    </padding>
+<BorderPane prefHeight="720.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.techfix.techfix.HelloController">
 
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
-</VBox>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: #1e293b;">
+            <padding>
+                <Insets bottom="12.0" left="20.0" right="20.0" top="12.0" />
+            </padding>
+            <Label style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" text="TechFix - Gestiónamiento para Servicio Técnico">
+            <effect>
+               <Lighting>
+                  <bumpInput>
+                     <Shadow />
+                  </bumpInput>
+                  <light>
+                     <Light.Distant />
+                  </light>
+               </Lighting>
+            </effect></Label>
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="lblCupoNotebooks" style="-fx-text-fill: #38bdf8; -fx-font-weight: bold;" text="Notebooks activos: 0 / 10" />
+            <Label style="-fx-text-fill: #64748b;" text="|" />
+            <Label fx:id="lblCupoSmartphones" style="-fx-text-fill: #34d399; -fx-font-weight: bold;" text="Smartphones activos: 0 / 15" />
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Órdenes de Trabajo (Equipos)">
+                <HBox spacing="15.0">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                    </padding>
+                    <ScrollPane fitToWidth="true" minWidth="370.0" prefWidth="400.0">
+                        <VBox spacing="10.0">
+                            <padding>
+                                <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                            </padding>
+
+                            <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Registro de Orden de Trabajo" />
+
+                            <GridPane hgap="10.0" vgap="8.0">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="125.0" prefWidth="130.0" />
+                                    <ColumnConstraints hgrow="ALWAYS" prefWidth="210.0" />
+                                </columnConstraints>
+
+                                <Label text="Código OT:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                <TextField fx:id="txtCodigoOT" promptText="Ej: OT-0001" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                <Label text="Cliente:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                <ComboBox fx:id="cbCliente" maxWidth="Infinity" promptText="Seleccione cliente..." GridPane.columnIndex="1" GridPane.rowIndex="1">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></ComboBox>
+
+                                <Label text="Tipo de Equipo:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                <ComboBox fx:id="cbTipoEquipo" maxWidth="Infinity" onAction="#onTipoEquipoChanged" promptText="Notebook / Smartphone" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></ComboBox>
+
+                                <Label text="Marca:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                <TextField fx:id="txtMarca" promptText="Ej: Lenovo, Samsung" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                <Label text="Modelo:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                <TextField fx:id="txtModelo" promptText="Ej: ThinkPad X1, Galaxy S23" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                <Label text="Año (2010-2026):" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                                <TextField fx:id="txtAnio" promptText="Ej: 2022" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+                                <Label text="Falla Reportada:" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+                                <TextArea fx:id="txtFalla" prefRowCount="2" promptText="Describa el problema..." wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                        <rowConstraints>
+                           <RowConstraints />
+                           <RowConstraints />
+                           <RowConstraints />
+                           <RowConstraints />
+                           <RowConstraints />
+                           <RowConstraints />
+                           <RowConstraints />
+                        </rowConstraints>
+                            </GridPane>
+
+                            <Separator />
+
+                            <VBox fx:id="panelNotebook" spacing="8.0">
+                                <Label style="-fx-font-weight: bold;" text="Datos de Notebook" />
+                                <GridPane hgap="10.0" vgap="8.0">
+                                    <columnConstraints>
+                                        <ColumnConstraints minWidth="125.0" prefWidth="130.0" />
+                                        <ColumnConstraints hgrow="ALWAYS" prefWidth="210.0" />
+                                    </columnConstraints>
+                                    <Label prefHeight="17.0" prefWidth="191.0" text="Pantalla por pulgadas (11.0-18.0&quot;):" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                    <TextField fx:id="txtTamanoPantalla" promptText="Ej: 15.6" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                    <Label text="Tipo de Almacenamiento:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                    <ComboBox fx:id="cbAlmacenamiento" maxWidth="Infinity" onAction="#onRecalcularPresupuesto" promptText="HDD / SSD / NVMe" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                              <cursor>
+                                 <Cursor fx:constant="HAND" />
+                              </cursor></ComboBox>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                                </GridPane>
+                            </VBox>
+
+                            <VBox fx:id="panelSmartphone" managed="false" spacing="8.0" visible="false">
+                                <Label style="-fx-font-weight: bold;" text="Datos de Smartphone" />
+                                <GridPane hgap="10.0" vgap="8.0">
+                                    <columnConstraints>
+                                        <ColumnConstraints minWidth="125.0" prefWidth="130.0" />
+                                        <ColumnConstraints hgrow="ALWAYS" prefWidth="210.0" />
+                                    </columnConstraints>
+                                    <Label text="Batería (2000-7000):" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                    <TextField fx:id="txtCapacidadBateria" promptText="mAh (Ej: 4500)" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                    <Label text="Tipo Pantalla:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                    <ComboBox fx:id="cbTipoPantalla" maxWidth="Infinity" onAction="#onRecalcularPresupuesto" promptText="LCD / OLED / AMOLED" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                                </GridPane>
+                            </VBox>
+
+                            <Separator />
+
+                            <GridPane hgap="10.0" style="-fx-background-color: #f1f5f9; -fx-padding: 10; -fx-background-radius: 6;" vgap="5.0">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="130.0" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+                                <Label style="-fx-font-weight: bold;" text="Costo Estimado:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                <Label fx:id="lblCostoEstimado" style="-fx-font-weight: bold; -fx-text-fill: #0f766e;" text="\$0 CLP" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                <Label style="-fx-font-weight: bold;" text="Garantía:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                <Label fx:id="lblGarantia" text="0 meses" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                <Label style="-fx-font-weight: bold;" text="Estado Inicial:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                <Label style="-fx-text-fill: #2563eb;" text="Ingresado" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <rowConstraints>
+                           <RowConstraints />
+                           <RowConstraints />
+                           <RowConstraints />
+                        </rowConstraints>
+                            </GridPane>
+
+                            <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                <Button onAction="#onLimpiarEquipo" text="Limpiar">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
+                                <Button onAction="#onRegistrarEquipo" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" text="Registrar Equipo">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
+                            </HBox>
+                        </VBox>
+                    </ScrollPane>
+
+                    <VBox spacing="10.0" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Registro de Equipos" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label text="Filtrar estado:" />
+                            <ComboBox fx:id="cbFiltroEstado" onAction="#onFiltrarEquipos" prefWidth="150.0" promptText="Todos">
+                        <cursor>
+                           <Cursor fx:constant="HAND" />
+                        </cursor></ComboBox>
+                        </HBox>
+
+                        <TableView fx:id="tblEquipos" prefHeight="506.0" prefWidth="280.0" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colCodigoOT" prefWidth="90.0" text="Código OT" />
+                                <TableColumn fx:id="colTipo" prefWidth="90.0" text="Tipo" />
+                                <TableColumn fx:id="colMarcaModelo" prefWidth="150.0" text="Marca / Modelo" />
+                                <TableColumn fx:id="colCliente" prefWidth="130.0" text="Cliente" />
+                                <TableColumn fx:id="colEstado" prefWidth="115.0" text="Estado" />
+                                <TableColumn fx:id="colCosto" prefWidth="90.0" text="Costo Est." />
+                                <TableColumn fx:id="colGarantia" prefWidth="75.0" text="Garantía" />
+                            </columns>
+                        </TableView>
+
+                        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                            <Button onAction="#onAvanzarEstado" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" text="Avanzar Estado →" textFill="WHITE">
+                        <cursor>
+                           <Cursor fx:constant="HAND" />
+                        </cursor></Button>
+                            <Button onAction="#onEliminarEquipo" style="-fx-background-color: #dc2626; -fx-text-fill: white;" text="Eliminar Seleccionado" textFill="WHITE">
+                        <cursor>
+                           <Cursor fx:constant="HAND" />
+                        </cursor></Button>
+                        </HBox>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <Tab text="Registro de Clientes">
+                <HBox spacing="15.0">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                    </padding>
+                    <VBox minWidth="320.0" prefWidth="340.0" spacing="12.0">
+                        <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Registrar Cliente" />
+
+                        <GridPane hgap="10.0" vgap="10.0">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="105.0" />
+                                <ColumnConstraints hgrow="ALWAYS" />
+                            </columnConstraints>
+
+                            <Label text="RUT:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                            <TextField fx:id="txtRutCliente" promptText="Ej: 12.345.678-9" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                            <Label text="Nombre:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                            <TextField fx:id="txtNombreCliente" promptText="Nombre completo" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                            <Label text="Teléfono:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                            <TextField fx:id="txtTelefonoCliente" promptText="9 dígitos (Ej: 912345678)" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                     <rowConstraints>
+                        <RowConstraints />
+                        <RowConstraints />
+                        <RowConstraints />
+                     </rowConstraints>
+                        </GridPane>
+
+                        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                            <Button onAction="#onLimpiarCliente" text="Limpiar">
+                        <cursor>
+                           <Cursor fx:constant="HAND" />
+                        </cursor></Button>
+                            <Button onAction="#onGuardarCliente" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" text="Guardar Cliente">
+                        <cursor>
+                           <Cursor fx:constant="HAND" />
+                        </cursor></Button>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="10.0" HBox.hgrow="ALWAYS">
+                        <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Clientes Registrados (Máx. 4 equipos por cliente)" />
+                        <TableView fx:id="tblClientes" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colRut" prefWidth="130.0" text="RUT" />
+                                <TableColumn fx:id="colNombre" prefWidth="240.0" text="Nombre Completo" />
+                                <TableColumn fx:id="colTelefono" prefWidth="130.0" text="Teléfono" />
+                                <TableColumn fx:id="colCantidadEquipos" prefWidth="140.0" text="Equipos Asociados" />
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+        </TabPane>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-width: 1 0 0 0;">
+            <padding>
+                <Insets bottom="8.0" left="15.0" right="15.0" top="8.0" />
+            </padding>
+            <Label style="-fx-font-weight: bold;" text="Estado:" />
+            <Label fx:id="lblMensajeEstado" style="-fx-text-fill: #334155;" text="Listo." />
+        </HBox>
+    </bottom>
+
+</BorderPane>
