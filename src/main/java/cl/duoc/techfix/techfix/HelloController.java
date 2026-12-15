@@ -5,7 +5,9 @@ import cl.duoc.techfix.techfix.dao.DispositivoDAO;
 import cl.duoc.techfix.techfix.dao.OrdenServicioDAO;
 import cl.duoc.techfix.techfix.model.Cliente;
 import cl.duoc.techfix.techfix.model.Dispositivo;
+import cl.duoc.techfix.techfix.model.Notebook;
 import cl.duoc.techfix.techfix.model.OrdenServicio;
+import cl.duoc.techfix.techfix.model.Smartphone;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -22,20 +24,25 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
+// Controlador principal que conecta la vista JavaFX con el modelo orientado a objetos y los DAO
 public class HelloController {
 
-    // Objetos DAO para conectarnos con la base de datos
+    // ==================== 1. ATRIBUTOS Y ACCESO A DATOS (DAO) ====================
+    // Objetos DAO para interactuar con la base de datos MySQL
     private ClienteDAO clienteDAO = new ClienteDAO();
     private DispositivoDAO dispositivoDAO = new DispositivoDAO();
     private OrdenServicioDAO ordenServicioDAO = new OrdenServicioDAO();
 
-    // Listas para mostrar los datos en las tablas y combobox
+    // Colecciones observables que mantienen sincronizadas las tablas y selectores en memoria
     private ObservableList<Cliente> clientes = FXCollections.observableArrayList();
     private ObservableList<OrdenServicio> ordenes = FXCollections.observableArrayList();
 
-    // Elementos de la interfaz conectados desde el FXML
+    // ==================== 2. COMPONENTES DE LA INTERFAZ (@FXML) ====================
+    // Indicadores superiores de capacidad del taller
     @FXML private Label lblCupoNotebooks;
     @FXML private Label lblCupoSmartphones;
+
+    // Formulario de registro de equipos y órdenes de servicio
     @FXML private TextField txtCodigoOT;
     @FXML private ComboBox<Cliente> cbCliente;
     @FXML private ComboBox<String> cbTipoEquipo;
@@ -43,14 +50,20 @@ public class HelloController {
     @FXML private TextField txtModelo;
     @FXML private TextField txtAnio;
     @FXML private TextArea txtFalla;
+
+    // Paneles dinámicos según la subclase de equipo seleccionada
     @FXML private VBox panelNotebook;
     @FXML private TextField txtTamanoPantalla;
     @FXML private ComboBox<String> cbAlmacenamiento;
     @FXML private VBox panelSmartphone;
     @FXML private TextField txtCapacidadBateria;
     @FXML private ComboBox<String> cbTipoPantalla;
+
+    // Etiquetas de presupuesto y garantía calculados polimórficamente
     @FXML private Label lblCostoEstimado;
     @FXML private Label lblGarantia;
+
+    // Tabla y filtro de órdenes de trabajo
     @FXML private ComboBox<String> cbFiltroEstado;
     @FXML private TableView<OrdenServicio> tblEquipos;
     @FXML private TableColumn<OrdenServicio, String> colCodigoOT;
@@ -60,6 +73,8 @@ public class HelloController {
     @FXML private TableColumn<OrdenServicio, String> colEstado;
     @FXML private TableColumn<OrdenServicio, Number> colCosto;
     @FXML private TableColumn<OrdenServicio, String> colGarantia;
+
+    // Formulario y tabla de clientes
     @FXML private TextField txtRutCliente;
     @FXML private TextField txtNombreCliente;
     @FXML private TextField txtTelefonoCliente;
@@ -68,9 +83,12 @@ public class HelloController {
     @FXML private TableColumn<Cliente, String> colNombre;
     @FXML private TableColumn<Cliente, String> colTelefono;
     @FXML private TableColumn<Cliente, Number> colCantidadEquipos;
+
+    // Barra inferior de estado
     @FXML private Label lblMensajeEstado;
 
-    // Este metodo se ejecuta apenas se abre la ventana
+    // ==================== 3. INICIALIZACIÓN Y CARGA DE TABLAS ====================
+    // Se ejecuta automáticamente al iniciar la ventana JavaFX
     @FXML
     public void initialize() {
         // Cargamos las opciones fijas en los ComboBox
@@ -81,12 +99,12 @@ public class HelloController {
         cbFiltroEstado.setItems(FXCollections.observableArrayList(
                 "Todos", "INGRESADO", "EN_DIAGNOSTICO", "EN_REPARACION", "REPARADO", "ENTREGADO"));
 
-        // Enlazamos las listas con las tablas y el combo de clientes
+        // Enlazamos las colecciones observables con las tablas y el selector de clientes
         cbCliente.setItems(clientes);
         tblClientes.setItems(clientes);
         tblEquipos.setItems(ordenes);
 
-        // Configuramos que dato va en cada columna de la tabla de clientes
+        // Configuramos las columnas de la tabla de clientes
         colRut.setCellValueFactory(dato -> new SimpleStringProperty(dato.getValue().getRut()));
         colNombre.setCellValueFactory(dato -> new SimpleStringProperty(dato.getValue().getNombre()));
         colTelefono.setCellValueFactory(dato -> new SimpleStringProperty(dato.getValue().getTelefono()));
@@ -95,7 +113,7 @@ public class HelloController {
             return new SimpleIntegerProperty(total);
         });
 
-        // Configuramos que dato va en cada columna de la tabla de ordenes/equipos
+        // Configuramos las columnas de la tabla de órdenes y equipos
         colCodigoOT.setCellValueFactory(dato -> {
             String codigo = "OT-" + String.format("%04d", dato.getValue().getIdOrden());
             return new SimpleStringProperty(codigo);
@@ -107,12 +125,12 @@ public class HelloController {
         colCosto.setCellValueFactory(dato -> new SimpleIntegerProperty(dato.getValue().getCostoEstimado()));
         colGarantia.setCellValueFactory(dato -> new SimpleStringProperty(calcularGarantiaTexto(dato.getValue().getDetalleDispositivo())));
 
-        // Traemos los datos iniciales desde MySQL y ajustamos los paneles
+        // Cargamos los datos iniciales desde MySQL y ajustamos la vista
         cargarDatos();
         onTipoEquipoChanged();
     }
 
-    // Recarga las tablas con los datos actualizados de la base de datos
+    // Recarga las colecciones desde MySQL y actualiza ambas tablas
     private void cargarDatos() {
         try {
             clientes.setAll(clienteDAO.listarClientes());
@@ -125,17 +143,18 @@ public class HelloController {
         }
     }
 
-    // Muestra u oculta los campos extras segun si el usuario eligio Notebook o Smartphone
+    // ==================== 4. GESTIÓN DE EQUIPOS Y POLIMORFISMO ====================
+    // Muestra u oculta los paneles específicos según si el equipo es Notebook o Smartphone
     @FXML
     protected void onTipoEquipoChanged() {
         String tipo = cbTipoEquipo.getValue();
 
-        if (tipo != null && tipo.equals("Notebook")) {
+        if ("Notebook".equals(tipo)) {
             panelNotebook.setVisible(true);
             panelNotebook.setManaged(true);
             panelSmartphone.setVisible(false);
             panelSmartphone.setManaged(false);
-        } else if (tipo != null && tipo.equals("Smartphone")) {
+        } else if ("Smartphone".equals(tipo)) {
             panelNotebook.setVisible(false);
             panelNotebook.setManaged(false);
             panelSmartphone.setVisible(true);
@@ -150,37 +169,29 @@ public class HelloController {
         onRecalcularPresupuesto();
     }
 
-    // Calcula el costo estimado y los meses de garantia segun el equipo
+    // Usa polimorfismo sobre Dispositivo para calcular costo y garantía según la subclase elegida
     @FXML
     protected void onRecalcularPresupuesto() {
         String tipo = cbTipoEquipo.getValue();
-        int costo = 0;
-        int garantia = 0;
+        Dispositivo equipoReferencia = null;
 
-        if (tipo != null && tipo.equals("Notebook")) {
-            String almacenamiento = cbAlmacenamiento.getValue();
-            if (almacenamiento != null && almacenamiento.equals("NVMe")) {
-                costo = 95000;
-            } else if (almacenamiento != null && almacenamiento.equals("SSD")) {
-                costo = 75000;
-            } else {
-                costo = 55000;
-            }
-            garantia = 12;
-        } else if (tipo != null && tipo.equals("Smartphone")) {
-            String pantalla = cbTipoPantalla.getValue();
-            if (pantalla != null && pantalla.equals("AMOLED")) {
-                costo = 90000;
-            } else if (pantalla != null && pantalla.equals("OLED")) {
-                costo = 75000;
-            } else {
-                costo = 60000;
-            }
-            garantia = 6;
+        if ("Notebook".equals(tipo)) {
+            Notebook nb = new Notebook();
+            nb.setTipoAlmacenamiento(cbAlmacenamiento.getValue());
+            equipoReferencia = nb;
+        } else if ("Smartphone".equals(tipo)) {
+            Smartphone sp = new Smartphone();
+            sp.setTipoPantalla(cbTipoPantalla.getValue());
+            equipoReferencia = sp;
         }
 
-        lblCostoEstimado.setText("$" + costo + " CLP");
-        lblGarantia.setText(garantia + " meses");
+        if (equipoReferencia != null) {
+            lblCostoEstimado.setText("$" + equipoReferencia.calcularCostoEstimado() + " CLP");
+            lblGarantia.setText(equipoReferencia.calcularGarantiaMeses() + " meses");
+        } else {
+            lblCostoEstimado.setText("$0 CLP");
+            lblGarantia.setText("0 meses");
+        }
     }
 
     // Limpia todos los campos del formulario de equipos
@@ -202,7 +213,7 @@ public class HelloController {
         onTipoEquipoChanged();
     }
 
-    // Guarda el dispositivo y crea su orden de servicio en la base de datos
+    // Instancia Notebook o Smartphone, persiste el equipo en MySQL y crea su orden de servicio
     @FXML
     protected void onRegistrarEquipo() {
         Cliente cliente = cbCliente.getValue();
@@ -212,44 +223,55 @@ public class HelloController {
         String falla = txtFalla.getText().trim();
         String codigoOT = txtCodigoOT.getText().trim();
 
-        // Validamos que no falten campos obligatorios
+        // Validamos campos obligatorios
         if (cliente == null || tipo == null || marca.isEmpty() || modelo.isEmpty() || falla.isEmpty()) {
             mostrarError("Complete cliente, tipo, marca, modelo y falla reportada.");
             return;
         }
 
-        // Validamos el limite maximo de equipos por cliente
+        // Validamos la regla de negocio: máximo 4 equipos por cliente
         if (contarEquiposDeCliente(cliente.getIdCliente()) >= 4) {
             mostrarError("El cliente ya tiene asociados el máximo de 4 equipos.");
             return;
         }
 
-        // Validamos año, pantalla o bateria
+        // Validamos rangos numéricos de año y especificaciones técnicas
         if (!validarEspecificaciones(tipo)) {
             return;
         }
 
-        // Creamos el objeto Dispositivo con los datos del formulario
-        Dispositivo dispositivo = new Dispositivo();
-        dispositivo.setTipo(tipo);
-        dispositivo.setMarca(marca);
-        dispositivo.setModelo(modelo);
-        dispositivo.setNumeroSerie(codigoOT);
-        dispositivo.setIdCliente(cliente.getIdCliente());
+        int anio = Integer.parseInt(txtAnio.getText().trim());
 
+        // Aplicamos herencia y polimorfismo instanciando la subclase correspondiente
+        Dispositivo dispositivo;
+        if ("Notebook".equals(tipo)) {
+            double pantalla = Double.parseDouble(txtTamanoPantalla.getText().trim().replace(',', '.'));
+            String almacenamiento = cbAlmacenamiento.getValue();
+            dispositivo = new Notebook(marca, modelo, codigoOT, anio, cliente.getIdCliente(), pantalla, almacenamiento);
+        } else {
+            int bateria = Integer.parseInt(txtCapacidadBateria.getText().trim());
+            String tipoPantalla = cbTipoPantalla.getValue();
+            dispositivo = new Smartphone(marca, modelo, codigoOT, anio, cliente.getIdCliente(), bateria, tipoPantalla);
+        }
+
+        // Guardamos el dispositivo en MySQL a través de DispositivoDAO
         boolean guardado = dispositivoDAO.agregarDispositivo(dispositivo);
         if (!guardado) {
             mostrarError("No fue posible registrar el equipo en la base de datos.");
             return;
         }
 
-        // Buscamos el dispositivo recien guardado para obtener su ID generado
+        // Recuperamos el dispositivo recién creado para obtener su id_dispositivo generado
         Dispositivo creado = null;
         List<Dispositivo> listaDispositivos = dispositivoDAO.listarDispositivos();
         for (Dispositivo d : listaDispositivos) {
-            if (d.getNumeroSerie() != null && d.getNumeroSerie().equals(codigoOT)) {
-                creado = d; // Si coincide mas de uno, nos quedamos con el ultimo
+            if (!codigoOT.isEmpty() && d.getNumeroSerie() != null && d.getNumeroSerie().equals(codigoOT)) {
+                creado = d;
             }
+        }
+        // Si no se ingresó código OT, tomamos el último dispositivo insertado
+        if (creado == null && !listaDispositivos.isEmpty()) {
+            creado = listaDispositivos.get(listaDispositivos.size() - 1);
         }
 
         if (creado == null) {
@@ -258,24 +280,24 @@ public class HelloController {
             return;
         }
 
-        // Ahora creamos la orden de servicio asociada al dispositivo
+        // Creamos la orden de servicio usando el cálculo polimórfico del dispositivo
         OrdenServicio orden = new OrdenServicio();
         orden.setProblemaReportado(falla);
         orden.setDiagnostico("");
         orden.setEstado("INGRESADO");
-        orden.setCostoEstimado(obtenerCostoEstimado());
+        orden.setCostoEstimado(dispositivo.calcularCostoEstimado());
         orden.setIdDispositivo(creado.getIdDispositivo());
 
         if (ordenServicioDAO.agregarOrden(orden)) {
             cargarDatos();
             onLimpiarEquipo();
-            mostrarMensaje("Equipo y orden registrados correctamente.");
+            mostrarMensaje("Equipo (" + dispositivo.getTipo() + ") y orden registrados correctamente.");
         } else {
             mostrarError("El equipo fue creado, pero no fue posible registrar su orden.");
         }
     }
 
-    // Revisa que el año, las pulgadas o la bateria sean numeros validos y esten en rango
+    // Valida que año, pulgadas de pantalla o capacidad de batería sean números dentro de rango
     private boolean validarEspecificaciones(String tipo) {
         try {
             int anio = Integer.parseInt(txtAnio.getText().trim());
@@ -284,7 +306,7 @@ public class HelloController {
                 return false;
             }
 
-            if (tipo.equals("Notebook")) {
+            if ("Notebook".equals(tipo)) {
                 String textoPantalla = txtTamanoPantalla.getText().trim().replace(',', '.');
                 double pantalla = Double.parseDouble(textoPantalla);
                 if (pantalla < 11.0 || pantalla > 18.0) {
@@ -306,22 +328,13 @@ public class HelloController {
         }
     }
 
-    // Saca el numero limpio desde el texto del label de costo (ej: "$75000 CLP" -> 75000)
-    private int obtenerCostoEstimado() {
-        String texto = lblCostoEstimado.getText().replace("$", "").replace(" CLP", "").trim();
-        try {
-            return Integer.parseInt(texto);
-        } catch (NumberFormatException e) {
-            return 0;
-        }
-    }
-
-    // Filtra la tabla de ordenes segun el estado elegido en el ComboBox
+    // ==================== 5. FILTRO, FLUJO DE ESTADOS Y BORRADO LÓGICO ====================
+    // Filtra la tabla de órdenes según el estado seleccionado en el ComboBox
     @FXML
     protected void onFiltrarEquipos() {
         String filtro = cbFiltroEstado.getValue();
 
-        if (filtro == null || filtro.equals("Todos")) {
+        if (filtro == null || "Todos".equals(filtro)) {
             tblEquipos.setItems(ordenes);
         } else {
             ObservableList<OrdenServicio> listaFiltrada = FXCollections.observableArrayList();
@@ -334,7 +347,7 @@ public class HelloController {
         }
     }
 
-    // Cambia la orden seleccionada al siguiente estado del flujo de trabajo
+    // Avanza la orden seleccionada al siguiente estado del ciclo de reparación
     @FXML
     protected void onAvanzarEstado() {
         OrdenServicio orden = tblEquipos.getSelectionModel().getSelectedItem();
@@ -378,7 +391,7 @@ public class HelloController {
         }
     }
 
-    // Aplica borrado logico (cambia a No Vigente) a la orden seleccionada
+    // Aplica borrado lógico cambiando el estado de la orden a 'No Vigente'
     @FXML
     protected void onEliminarEquipo() {
         OrdenServicio orden = tblEquipos.getSelectionModel().getSelectedItem();
@@ -395,7 +408,8 @@ public class HelloController {
         }
     }
 
-    // Limpia los campos del formulario de cliente
+    // ==================== 6. GESTIÓN DE CLIENTES ====================
+    // Limpia los campos del formulario de registro de clientes
     @FXML
     protected void onLimpiarCliente() {
         txtRutCliente.clear();
@@ -403,7 +417,7 @@ public class HelloController {
         txtTelefonoCliente.clear();
     }
 
-    // Registra un nuevo cliente si los datos son validos y el RUT no esta repetido
+    // Valida campos obligatorios y RUT duplicado antes de registrar un nuevo cliente
     @FXML
     protected void onGuardarCliente() {
         String rut = txtRutCliente.getText().trim();
@@ -415,7 +429,7 @@ public class HelloController {
             return;
         }
 
-        // Revisamos uno por uno si ya existe un cliente con ese RUT
+        // Revisamos si ya existe un cliente registrado con el mismo RUT
         for (Cliente c : clientes) {
             if (c.getRut().equalsIgnoreCase(rut)) {
                 mostrarError("Ya existe un cliente con ese RUT.");
@@ -438,7 +452,8 @@ public class HelloController {
         }
     }
 
-    // Cuenta cuantos dispositivos tiene registrados un cliente
+    // ==================== 7. MÉTODOS AUXILIARES Y ALERTAS ====================
+    // Cuenta cuántos dispositivos asociados tiene un cliente por su ID
     private int contarEquiposDeCliente(int idCliente) {
         int cantidad = 0;
         List<Dispositivo> lista = dispositivoDAO.listarDispositivos();
@@ -451,7 +466,7 @@ public class HelloController {
         return cantidad;
     }
 
-    // Actualiza los contadores de cupos de Notebooks y Smartphones activos
+    // Actualiza los contadores superiores de cupos activos para Notebooks y Smartphones
     private void actualizarCapacidad() {
         int notebooks = 0;
         int smartphones = 0;
@@ -472,7 +487,7 @@ public class HelloController {
         lblCupoSmartphones.setText("Smartphones activos: " + smartphones + " / 15");
     }
 
-    // Saca la primera palabra del detalle (ej: "Notebook HP" -> "Notebook")
+    // Extrae el tipo de equipo desde el texto concatenado (ej: "Notebook Lenovo IdeaPad" -> "Notebook")
     private String extraerTipo(String detalle) {
         if (detalle == null) {
             return "";
@@ -485,7 +500,7 @@ public class HelloController {
         }
     }
 
-    // Saca el resto del texto despues del primer espacio (marca y modelo)
+    // Extrae marca y modelo desde el texto concatenado
     private String extraerMarcaModelo(String detalle) {
         if (detalle == null) {
             return "";
@@ -498,13 +513,15 @@ public class HelloController {
         }
     }
 
-    // Devuelve el texto de garantia segun si el equipo es Notebook o Smartphone
+    // Obtiene los meses de garantía usando las subclases Notebook y Smartphone
     private String calcularGarantiaTexto(String detalle) {
+        Dispositivo equipo;
         if (detalle != null && detalle.startsWith("Notebook")) {
-            return "12 meses";
+            equipo = new Notebook();
         } else {
-            return "6 meses";
+            equipo = new Smartphone();
         }
+        return equipo.calcularGarantiaMeses() + " meses";
     }
 
     // Muestra un mensaje informativo en la barra inferior
@@ -512,7 +529,7 @@ public class HelloController {
         lblMensajeEstado.setText(mensaje);
     }
 
-    // Muestra una ventana emergente de error y actualiza el texto de estado
+    // Muestra una ventana emergente de error y actualiza el estado inferior
     private void mostrarError(String mensaje) {
         lblMensajeEstado.setText(mensaje);
         Alert alert = new Alert(Alert.AlertType.ERROR);

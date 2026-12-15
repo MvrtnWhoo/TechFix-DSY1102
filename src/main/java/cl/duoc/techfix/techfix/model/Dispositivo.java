@@ -1,32 +1,50 @@
 package cl.duoc.techfix.techfix.model;
 
 // Autor: Martín Jaña
-
-// Clase modelo para los equipos electrónicos que ingresan a reparación
+// Superclase base que representa cualquier equipo recibido en el taller TechFix
 public class Dispositivo {
 
+    // ==================== 1. ATRIBUTOS ENCAPSULADOS ====================
     private int idDispositivo;
     private String tipo;
     private String marca;
     private String modelo;
     private String numeroSerie;
+    private int anio;
     private int idCliente;
 
-    // Constructor vacío
+    // ==================== 2. CONSTRUCTORES ====================
+    // Constructor vacío requerido por DispositivoDAO al leer desde MySQL
     public Dispositivo() {
     }
 
-    // Constructor con todos los datos
-    public Dispositivo(int idDispositivo, String tipo, String marca, String modelo, String numeroSerie, int idCliente) {
-        this.idDispositivo = idDispositivo;
+    // Constructor con parámetros comunes para ser reutilizado por las subclases (super)
+    public Dispositivo(String tipo, String marca, String modelo, String numeroSerie, int anio, int idCliente) {
         this.tipo = tipo;
         this.marca = marca;
         this.modelo = modelo;
         this.numeroSerie = numeroSerie;
+        this.anio = anio;
         this.idCliente = idCliente;
     }
 
-    // Getters y Setters
+    // ==================== 3. MÉTODOS POLIMÓRFICOS (SOBRESCRIBIBLES) ====================
+    // Calcula el costo base de reparación; cada subclase lo redefine según su hardware
+    public int calcularCostoEstimado() {
+        return 50000;
+    }
+
+    // Devuelve los meses de garantía base; cada subclase define su propio plazo
+    public int calcularGarantiaMeses() {
+        return 3;
+    }
+
+    // Devuelve una descripción resumida del equipo
+    public String obtenerDetalleTecnico() {
+        return tipo + " " + marca + " " + modelo;
+    }
+
+    // ==================== 4. GETTERS Y SETTERS ====================
     public int getIdDispositivo() {
         return idDispositivo;
     }
@@ -67,17 +85,19 @@ public class Dispositivo {
         this.numeroSerie = numeroSerie;
     }
 
+    public int getAnio() {
+        return anio;
+    }
+
+    public void setAnio(int anio) {
+        this.anio = anio;
+    }
+
     public int getIdCliente() {
         return idCliente;
     }
 
     public void setIdCliente(int idCliente) {
         this.idCliente = idCliente;
-    }
-
-    // Muestro el tipo, marca y modelo del equipo
-    @Override
-    public String toString() {
-        return tipo + " " + marca + " " + modelo;
     }
 }

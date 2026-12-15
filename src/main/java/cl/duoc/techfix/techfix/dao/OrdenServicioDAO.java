@@ -11,10 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Autor: Martín Jaña
-// Clase DAO con el CRUD para las órdenes de servicio (incluye borrado lógico)
+// Clase DAO con el CRUD para órdenes de servicio (incluye borrado lógico)
 public class OrdenServicioDAO {
 
-    // Traigo solo las órdenes vigentes (distintas a 'No Vigente') con cliente y equipo
+    // ==================== 1. CONSULTAS DE ÓRDENES VIGENTES (SELECT) ====================
+    // Lista todas las órdenes activas (excluyendo 'No Vigente') uniendo datos de equipo y cliente
     public List<OrdenServicio> listarOrdenes() {
         List<OrdenServicio> lista = new ArrayList<>();
         String sql = "SELECT o.*, c.nombre AS nombre_cliente, " +
@@ -48,7 +49,8 @@ public class OrdenServicioDAO {
         return lista;
     }
 
-    // Registro una nueva orden de servicio
+    // ==================== 2. CREACIÓN DE ÓRDENES (INSERT) ====================
+    // Registra una nueva orden de servicio vinculada a un dispositivo
     public boolean agregarOrden(OrdenServicio o) {
         String sql = "INSERT INTO orden_servicio (problema_reportado, diagnostico, estado, costo_estimado, id_dispositivo) " +
                 "VALUES (?, ?, ?, ?, ?)";
@@ -68,7 +70,8 @@ public class OrdenServicioDAO {
         }
     }
 
-    // Actualizo el diagnóstico, estado y costo de una orden existente
+    // ==================== 3. ACTUALIZACIÓN DE ESTADO Y DIAGNÓSTICO (UPDATE) ====================
+    // Modifica el diagnóstico, estado y costo estimado de una orden existente
     public boolean actualizarOrden(OrdenServicio o) {
         String sql = "UPDATE orden_servicio SET diagnostico = ?, estado = ?, costo_estimado = ? WHERE id_orden = ?";
 
@@ -86,7 +89,8 @@ public class OrdenServicioDAO {
         }
     }
 
-    // Borrado lógico: en vez de eliminar la fila, paso el estado a 'No Vigente'
+    // ==================== 4. BORRADO LÓGICO (UPDATE ESTADO) ====================
+    // Cambia el estado a 'No Vigente' sin eliminar físicamente el registro de MySQL
     public boolean eliminarOrden(int idOrden) {
         String sql = "UPDATE orden_servicio SET estado = 'No Vigente' WHERE id_orden = ?";
 
