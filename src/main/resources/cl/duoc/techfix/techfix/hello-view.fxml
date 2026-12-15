@@ -21,41 +21,56 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="720.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.techfix.techfix.HelloController">
+<!-- Contenedor principal de la ventana conectado a HelloController -->
+<BorderPane prefHeight="720.0" prefWidth="1100.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.techfix.techfix.HelloController">
 
+    <!-- Barra superior con el titulo del sistema y los cupos activos -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: #1e293b;">
             <padding>
                 <Insets bottom="12.0" left="20.0" right="20.0" top="12.0" />
             </padding>
-            <Label style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" text="TechFix - Gestiónamiento para Servicio Técnico">
-            <effect>
-               <Lighting>
-                  <bumpInput>
-                     <Shadow />
-                  </bumpInput>
-                  <light>
-                     <Light.Distant />
-                  </light>
-               </Lighting>
-            </effect></Label>
+
+            <Label style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"
+                   text="TechFix - Gestión de Servicio Técnico">
+                <effect>
+                    <Lighting>
+                        <bumpInput>
+                            <Shadow />
+                        </bumpInput>
+                        <light>
+                            <Light.Distant />
+                        </light>
+                    </Lighting>
+                </effect>
+            </Label>
+
+            <!-- Espacio flexible para empujar los contadores hacia la derecha -->
             <Region HBox.hgrow="ALWAYS" />
+
             <Label fx:id="lblCupoNotebooks" style="-fx-text-fill: #38bdf8; -fx-font-weight: bold;" text="Notebooks activos: 0 / 10" />
             <Label style="-fx-text-fill: #64748b;" text="|" />
             <Label fx:id="lblCupoSmartphones" style="-fx-text-fill: #34d399; -fx-font-weight: bold;" text="Smartphones activos: 0 / 15" />
         </HBox>
     </top>
 
+    <!-- Panel central dividido en dos pestañas: Ordenes de Trabajo y Clientes -->
     <center>
         <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <!-- ==================== PESTAÑA 1: ORDENES Y EQUIPOS ==================== -->
             <Tab text="Órdenes de Trabajo (Equipos)">
                 <HBox spacing="15.0">
                     <padding>
                         <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                     </padding>
+
+                    <!-- Lado izquierdo: formulario con scroll para ingresar equipos -->
                     <ScrollPane fitToWidth="true" minWidth="370.0" prefWidth="400.0">
                         <VBox spacing="10.0">
                             <padding>
@@ -64,6 +79,7 @@
 
                             <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Registro de Orden de Trabajo" />
 
+                            <!-- Datos generales del equipo y cliente -->
                             <GridPane hgap="10.0" vgap="8.0">
                                 <columnConstraints>
                                     <ColumnConstraints minWidth="125.0" prefWidth="130.0" />
@@ -75,15 +91,17 @@
 
                                 <Label text="Cliente:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
                                 <ComboBox fx:id="cbCliente" maxWidth="Infinity" promptText="Seleccione cliente..." GridPane.columnIndex="1" GridPane.rowIndex="1">
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor></ComboBox>
+                                    <cursor>
+                                        <Cursor fx:constant="HAND" />
+                                    </cursor>
+                                </ComboBox>
 
                                 <Label text="Tipo de Equipo:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
                                 <ComboBox fx:id="cbTipoEquipo" maxWidth="Infinity" onAction="#onTipoEquipoChanged" promptText="Notebook / Smartphone" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor></ComboBox>
+                                    <cursor>
+                                        <Cursor fx:constant="HAND" />
+                                    </cursor>
+                                </ComboBox>
 
                                 <Label text="Marca:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
                                 <TextField fx:id="txtMarca" promptText="Ej: Lenovo, Samsung" GridPane.columnIndex="1" GridPane.rowIndex="3" />
@@ -96,19 +114,11 @@
 
                                 <Label text="Falla Reportada:" GridPane.columnIndex="0" GridPane.rowIndex="6" />
                                 <TextArea fx:id="txtFalla" prefRowCount="2" promptText="Describa el problema..." wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-                        <rowConstraints>
-                           <RowConstraints />
-                           <RowConstraints />
-                           <RowConstraints />
-                           <RowConstraints />
-                           <RowConstraints />
-                           <RowConstraints />
-                           <RowConstraints />
-                        </rowConstraints>
                             </GridPane>
 
                             <Separator />
 
+                            <!-- Panel extra que aparece solo si se elige Notebook -->
                             <VBox fx:id="panelNotebook" spacing="8.0">
                                 <Label style="-fx-font-weight: bold;" text="Datos de Notebook" />
                                 <GridPane hgap="10.0" vgap="8.0">
@@ -116,21 +126,20 @@
                                         <ColumnConstraints minWidth="125.0" prefWidth="130.0" />
                                         <ColumnConstraints hgrow="ALWAYS" prefWidth="210.0" />
                                     </columnConstraints>
-                                    <Label prefHeight="17.0" prefWidth="191.0" text="Pantalla por pulgadas (11.0-18.0&quot;):" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+
+                                    <Label text="Pantalla (11.0-18.0&quot;):" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                                     <TextField fx:id="txtTamanoPantalla" promptText="Ej: 15.6" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                                    <Label text="Tipo de Almacenamiento:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                    <Label text="Almacenamiento:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
                                     <ComboBox fx:id="cbAlmacenamiento" maxWidth="Infinity" onAction="#onRecalcularPresupuesto" promptText="HDD / SSD / NVMe" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                              <cursor>
-                                 <Cursor fx:constant="HAND" />
-                              </cursor></ComboBox>
-                           <rowConstraints>
-                              <RowConstraints />
-                              <RowConstraints />
-                           </rowConstraints>
+                                        <cursor>
+                                            <Cursor fx:constant="HAND" />
+                                        </cursor>
+                                    </ComboBox>
                                 </GridPane>
                             </VBox>
 
+                            <!-- Panel extra que aparece solo si se elige Smartphone (empieza oculto) -->
                             <VBox fx:id="panelSmartphone" managed="false" spacing="8.0" visible="false">
                                 <Label style="-fx-font-weight: bold;" text="Datos de Smartphone" />
                                 <GridPane hgap="10.0" vgap="8.0">
@@ -138,25 +147,28 @@
                                         <ColumnConstraints minWidth="125.0" prefWidth="130.0" />
                                         <ColumnConstraints hgrow="ALWAYS" prefWidth="210.0" />
                                     </columnConstraints>
+
                                     <Label text="Batería (2000-7000):" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                                     <TextField fx:id="txtCapacidadBateria" promptText="mAh (Ej: 4500)" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
                                     <Label text="Tipo Pantalla:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                                    <ComboBox fx:id="cbTipoPantalla" maxWidth="Infinity" onAction="#onRecalcularPresupuesto" promptText="LCD / OLED / AMOLED" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                           <rowConstraints>
-                              <RowConstraints />
-                              <RowConstraints />
-                           </rowConstraints>
+                                    <ComboBox fx:id="cbTipoPantalla" maxWidth="Infinity" onAction="#onRecalcularPresupuesto" promptText="LCD / OLED / AMOLED" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                        <cursor>
+                                            <Cursor fx:constant="HAND" />
+                                        </cursor>
+                                    </ComboBox>
                                 </GridPane>
                             </VBox>
 
                             <Separator />
 
+                            <!-- Resumen automatico de costo, garantia y estado inicial -->
                             <GridPane hgap="10.0" style="-fx-background-color: #f1f5f9; -fx-padding: 10; -fx-background-radius: 6;" vgap="5.0">
                                 <columnConstraints>
                                     <ColumnConstraints minWidth="130.0" />
                                     <ColumnConstraints hgrow="ALWAYS" />
                                 </columnConstraints>
+
                                 <Label style="-fx-font-weight: bold;" text="Costo Estimado:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                                 <Label fx:id="lblCostoEstimado" style="-fx-font-weight: bold; -fx-text-fill: #0f766e;" text="\$0 CLP" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
@@ -165,35 +177,35 @@
 
                                 <Label style="-fx-font-weight: bold;" text="Estado Inicial:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
                                 <Label style="-fx-text-fill: #2563eb;" text="Ingresado" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <rowConstraints>
-                           <RowConstraints />
-                           <RowConstraints />
-                           <RowConstraints />
-                        </rowConstraints>
                             </GridPane>
 
+                            <!-- Botones del formulario de equipos -->
                             <HBox alignment="CENTER_RIGHT" spacing="10.0">
                                 <Button onAction="#onLimpiarEquipo" text="Limpiar">
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor></Button>
+                                    <cursor>
+                                        <Cursor fx:constant="HAND" />
+                                    </cursor>
+                                </Button>
                                 <Button onAction="#onRegistrarEquipo" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" text="Registrar Equipo">
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor></Button>
+                                    <cursor>
+                                        <Cursor fx:constant="HAND" />
+                                    </cursor>
+                                </Button>
                             </HBox>
                         </VBox>
                     </ScrollPane>
 
+                    <!-- Lado derecho: tabla de ordenes registradas y botones de accion -->
                     <VBox spacing="10.0" HBox.hgrow="ALWAYS">
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                             <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Registro de Equipos" />
                             <Region HBox.hgrow="ALWAYS" />
                             <Label text="Filtrar estado:" />
                             <ComboBox fx:id="cbFiltroEstado" onAction="#onFiltrarEquipos" prefWidth="150.0" promptText="Todos">
-                        <cursor>
-                           <Cursor fx:constant="HAND" />
-                        </cursor></ComboBox>
+                                <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                </cursor>
+                            </ComboBox>
                         </HBox>
 
                         <TableView fx:id="tblEquipos" prefHeight="506.0" prefWidth="280.0" VBox.vgrow="ALWAYS">
@@ -208,25 +220,31 @@
                             </columns>
                         </TableView>
 
+                        <!-- Botones para cambiar estado o eliminar (borrado logico) -->
                         <HBox alignment="CENTER_RIGHT" spacing="10.0">
-                            <Button onAction="#onAvanzarEstado" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" text="Avanzar Estado →" textFill="WHITE">
-                        <cursor>
-                           <Cursor fx:constant="HAND" />
-                        </cursor></Button>
-                            <Button onAction="#onEliminarEquipo" style="-fx-background-color: #dc2626; -fx-text-fill: white;" text="Eliminar Seleccionado" textFill="WHITE">
-                        <cursor>
-                           <Cursor fx:constant="HAND" />
-                        </cursor></Button>
+                            <Button onAction="#onAvanzarEstado" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" text="Avanzar Estado →">
+                                <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                </cursor>
+                            </Button>
+                            <Button onAction="#onEliminarEquipo" style="-fx-background-color: #dc2626; -fx-text-fill: white;" text="Eliminar Seleccionado">
+                                <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                </cursor>
+                            </Button>
                         </HBox>
                     </VBox>
                 </HBox>
             </Tab>
 
+            <!-- ==================== PESTAÑA 2: REGISTRO DE CLIENTES ==================== -->
             <Tab text="Registro de Clientes">
                 <HBox spacing="15.0">
                     <padding>
                         <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                     </padding>
+
+                    <!-- Formulario para agregar un nuevo cliente -->
                     <VBox minWidth="320.0" prefWidth="340.0" spacing="12.0">
                         <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Registrar Cliente" />
 
@@ -244,25 +262,24 @@
 
                             <Label text="Teléfono:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
                             <TextField fx:id="txtTelefonoCliente" promptText="9 dígitos (Ej: 912345678)" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                     <rowConstraints>
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                     </rowConstraints>
                         </GridPane>
 
+                        <!-- Botones del formulario de clientes -->
                         <HBox alignment="CENTER_RIGHT" spacing="10.0">
                             <Button onAction="#onLimpiarCliente" text="Limpiar">
-                        <cursor>
-                           <Cursor fx:constant="HAND" />
-                        </cursor></Button>
+                                <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                </cursor>
+                            </Button>
                             <Button onAction="#onGuardarCliente" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" text="Guardar Cliente">
-                        <cursor>
-                           <Cursor fx:constant="HAND" />
-                        </cursor></Button>
+                                <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                </cursor>
+                            </Button>
                         </HBox>
                     </VBox>
 
+                    <!-- Tabla con todos los clientes guardados -->
                     <VBox spacing="10.0" HBox.hgrow="ALWAYS">
                         <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="Clientes Registrados (Máx. 4 equipos por cliente)" />
                         <TableView fx:id="tblClientes" VBox.vgrow="ALWAYS">
@@ -279,6 +296,8 @@
 
         </TabPane>
     </center>
+
+    <!-- Barra inferior para mostrar mensajes de estado al usuario -->
     <bottom>
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-width: 1 0 0 0;">
             <padding>
